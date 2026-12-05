@@ -10,11 +10,15 @@ import { Upload } from "lucide-react";
 interface DesktopAuthSectionProps {
   session: Session | null;
   currentStep: number;
+  /** Render in normal flow (inside the compact header) instead of absolutely
+   *  positioned at the top-right of the page. */
+  inline?: boolean;
 }
 
 export const DesktopAuthSection = ({
   session,
   currentStep,
+  inline = false,
 }: DesktopAuthSectionProps) => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const isAuthenticated = !!session;
@@ -30,7 +34,13 @@ export const DesktopAuthSection = ({
 
   return (
     <>
-      <div className="absolute top-4 right-4 z-50 flex items-center gap-2">
+      <div
+        className={
+          inline
+            ? "flex items-center gap-2"
+            : "absolute top-4 right-4 z-50 flex items-center gap-2"
+        }
+      >
         {/* Account Button - Hidden on landing page for non-auth users */}
         {showAuthButton &&
           (isAuthenticated ? (

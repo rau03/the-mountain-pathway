@@ -86,3 +86,30 @@ describe("SummaryScreen Support & Legal footer scrim", () => {
     expect(legalRow?.className).toContain("text-xs");
   });
 });
+
+describe("SummaryScreen split layout (desktop >= 1024px)", () => {
+  it("keeps all actions and legal links on the left, with the summary scrolling in its own panel", () => {
+    render(<SummaryScreen session={null} layout="split" />);
+
+    expect(
+      screen.getByRole("heading", { name: "Journey Complete" })
+    ).toBeInTheDocument();
+    for (const name of [/save journey/i, /start new journey/i, /download pdf/i, /copy text/i]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+    expect(screen.getByText("Terms")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Contact" })).toBeInTheDocument();
+
+    const panel = screen.getByRole("region", { name: "Journey summary" });
+    expect(panel).toHaveClass("overflow-y-auto", "min-h-0", "flex-1");
+    expect(panel).toHaveTextContent("sample response");
+
+    // Buttons live outside the scrolling panel.
+    expect(panel.contains(screen.getByRole("button", { name: /save journey/i }))).toBe(false);
+  });
+
+  it("default layout is unchanged (no split panel)", () => {
+    render(<SummaryScreen session={null} />);
+    expect(screen.queryByRole("region", { name: "Journey summary" })).toBeNull();
+  });
+});

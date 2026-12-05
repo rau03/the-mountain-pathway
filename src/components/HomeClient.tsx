@@ -7,12 +7,30 @@ import { useStore } from "@/lib/store/useStore";
 import { LandingPage } from "@/components/LandingPage";
 import { HeaderDesktop } from "@/components/HeaderDesktop";
 import { DesktopSaveFooter } from "@/components/DesktopSaveFooter";
+import { DesktopJourneyShell } from "@/components/desktop/DesktopJourneyShell";
+import {
+  DesktopInputSplit,
+  isDesktopInputSplitStep,
+} from "@/components/desktop/DesktopInputSplit";
+import {
+  DesktopPrayerSplit,
+  isDesktopPrayerStep,
+} from "@/components/desktop/DesktopPrayerSplit";
+import {
+  DesktopScriptureSplit,
+  isDesktopScriptureStep,
+} from "@/components/desktop/DesktopScriptureSplit";
+import {
+  DesktopTimerSplit,
+  isDesktopTimerStep,
+} from "@/components/desktop/DesktopTimerSplit";
 import { SimpleAudioPlayer } from "@/components/SimpleAudioPlayer";
 import { Button } from "@/components/ui/button";
 import { useHomeSessionSync } from "@/hooks/useHomeSessionSync";
 import { useNativeAuthDeepLink } from "@/hooks/useNativeAuthDeepLink";
 import { useJourneyBackground } from "@/hooks/useJourneyBackground";
 import { useViewportFlags } from "@/hooks/useViewportFlags";
+import { useDesktopSplitLayout } from "@/hooks/useDesktopSplitLayout";
 import { useDesktopStepScrollReset } from "@/hooks/useDesktopStepScrollReset";
 import { useUnsavedJourneyUnloadGuard } from "@/hooks/useUnsavedJourneyUnloadGuard";
 import { useJourneyAutoSave } from "@/hooks/useJourneyAutoSave";
@@ -69,6 +87,9 @@ export default function HomeClient({ session }: { session: Session | null }) {
   const { currentBackground, desktopAlignment } =
     useJourneyBackground(currentStep);
   const { isMobile } = useViewportFlags();
+  // Redesigned desktop journey layout: web only, >= 1024px. Native shells
+  // (iPad / Android tablets) and narrower widths keep the stacked layout.
+  const useSplitLayout = useDesktopSplitLayout();
   // Shared auth modal state — used both by the mobile-landing "Account"
   // button and the desktop journey footer's Save button (DesktopSaveFooter).
   // `authModalIntent` records which entry point opened it so that a
@@ -197,6 +218,17 @@ export default function HomeClient({ session }: { session: Session | null }) {
   // Include summary page (step 9) so it gets the header and footer
   const isJourneyScreen = currentStep > -1 && currentStep <= 9;
 
+  const desktopFooter = (
+    <DesktopSaveFooter
+      session={liveSession}
+      onSaveClick={handleDesktopSaveClick}
+      autoSaveLoading={autoSaveLoading}
+      autoSaveError={autoSaveError}
+      onRetryAutoSave={handleRetryAutoSave}
+      onNextStepSave={triggerAutoSave}
+    />
+  );
+
   useUnsavedJourneyUnloadGuard();
 
   if (showNativeResetPassword) {
@@ -208,7 +240,7 @@ export default function HomeClient({ session }: { session: Session | null }) {
   return (
     <div className="relative min-h-screen">
       {/* Desktop Auth Section - Save Button + Audio Controls - Top Right */}
-      {!isMobile && (
+      {!isMobile && !(useSplitLayout && currentStep !== -1) && (
         <DesktopAuthSection session={liveSession} currentStep={currentStep} />
       )}
 
@@ -279,6 +311,44 @@ export default function HomeClient({ session }: { session: Session | null }) {
             </div>
 
             {/* Content Layer */}
+            {useSplitLayout ? (
+              <div className="relative z-10 h-screen overflow-hidden">
+                <DesktopJourneyShell
+                  layout={
+                    isDesktopInputSplitStep(currentStep) ||
+                    isDesktopScriptureStep(currentStep) ||
+                    isDesktopPrayerStep(currentStep) ||
+                    currentStep === 9 ||
+                    isDesktopTimerStep(currentStep)
+                      ? "split"
+                      : "stacked"
+                  }
+                  scrollRef={desktopScrollRef}
+                  headerControls={
+                    <DesktopAuthSection
+                      inline
+                      session={liveSession}
+                      currentStep={currentStep}
+                    />
+                  }
+                  footer={desktopFooter}
+                >
+                  {isDesktopTimerStep(currentStep) ? (
+                    <DesktopTimerSplit />
+                  ) : currentStep === 9 ? (
+                    <SummaryScreen session={liveSession} layout="split" />
+                  ) : isDesktopPrayerStep(currentStep) ? (
+                    <DesktopPrayerSplit />
+                  ) : isDesktopScriptureStep(currentStep) ? (
+                    <DesktopScriptureSplit />
+                  ) : isDesktopInputSplitStep(currentStep) ? (
+                    <DesktopInputSplit />
+                  ) : (
+                    renderCurrentScreen()
+                  )}
+                </DesktopJourneyShell>
+              </div>
+            ) : (
             <div className="relative z-10 flex flex-col h-screen p-8 overflow-hidden">
               {/* Header */}
               {isJourneyScreen && (
@@ -299,18 +369,10 @@ export default function HomeClient({ session }: { session: Session | null }) {
 
               {/* Footer */}
               {isJourneyScreen && (
-                <div className="flex-shrink-0 pt-5 pb-1">
-                  <DesktopSaveFooter
-                    session={liveSession}
-                    onSaveClick={handleDesktopSaveClick}
-                    autoSaveLoading={autoSaveLoading}
-                    autoSaveError={autoSaveError}
-                    onRetryAutoSave={handleRetryAutoSave}
-                    onNextStepSave={triggerAutoSave}
-                  />
-                </div>
+                <div className="flex-shrink-0 pt-5 pb-1">{desktopFooter}</div>
               )}
             </div>
+            )}
           </div>
 
           {/* MOBILE LAYOUT: Fading bottom sheet (visible < 768px) */}

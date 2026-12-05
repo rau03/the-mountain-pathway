@@ -14,6 +14,22 @@ vi.mock("@/components/MobileJourneyLayout", () => ({
 vi.mock("@/components/JourneyScreen", () => ({
   JourneyScreen: () => <div data-testid="journey-screen" />,
 }));
+vi.mock("@/components/desktop/DesktopInputSplit", () => ({
+  DesktopInputSplit: () => <div data-testid="desktop-input-split" />,
+  isDesktopInputSplitStep: (step: number) => step >= 2 && step <= 7,
+}));
+vi.mock("@/components/desktop/DesktopTimerSplit", () => ({
+  DesktopTimerSplit: () => <div data-testid="desktop-timer-split" />,
+  isDesktopTimerStep: (step: number) => step === 0,
+}));
+vi.mock("@/components/desktop/DesktopScriptureSplit", () => ({
+  DesktopScriptureSplit: () => <div data-testid="desktop-scripture-split" />,
+  isDesktopScriptureStep: (step: number) => step === 1,
+}));
+vi.mock("@/components/desktop/DesktopPrayerSplit", () => ({
+  DesktopPrayerSplit: () => <div data-testid="desktop-prayer-split" />,
+  isDesktopPrayerStep: (step: number) => step === 8,
+}));
 vi.mock("@/components/SummaryScreen", () => ({
   SummaryScreen: () => null,
 }));
@@ -76,6 +92,10 @@ vi.mock("@/hooks/useJourneyBackground", () => ({
     desktopAlignment: "[background-position:center_50%]",
   }),
 }));
+let splitLayoutFlag = false;
+vi.mock("@/hooks/useDesktopSplitLayout", () => ({
+  useDesktopSplitLayout: () => splitLayoutFlag,
+}));
 let isMobileFlag = false;
 vi.mock("@/hooks/useViewportFlags", () => ({
   useViewportFlags: () => ({ isMobile: isMobileFlag }),
@@ -116,6 +136,7 @@ describe("HomeClient — shared auth modal (desktop Save footer)", () => {
     storeState.currentStep = 2;
     liveSession = null;
     isMobileFlag = false;
+    splitLayoutFlag = false;
   });
 
   it("wires up onAuthSuccess (triggering auto-save) when opened via the desktop footer's Save button", async () => {
@@ -146,5 +167,19 @@ describe("HomeClient — shared auth modal (desktop Save footer)", () => {
 
     expect(capturedProps?.onAuthSuccess).toBeUndefined();
     expect(triggerAutoSaveMock).not.toHaveBeenCalled();
+  });
+
+  it("uses the compact split shell when the split layout is enabled and still wires Save to auto-save", async () => {
+    splitLayoutFlag = true;
+    const { container } = render(<HomeClient session={null} />);
+
+    expect(container.querySelector("header.h-14")).not.toBeNull();
+    expect(screen.getByTestId("desktop-input-split")).toBeInTheDocument();
+
+    fireEvent.click(await screen.findByText("Save"));
+    fireEvent.click(await screen.findByTestId("simulate-auth-success"));
+    expect(triggerAutoSaveMock).toHaveBeenCalledWith(2, {
+      user: { id: "new-user" },
+    });
   });
 });

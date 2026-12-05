@@ -21,9 +21,21 @@ import { saveJourney, updateJourney } from "@/lib/journeyApi";
 import { triggerSuccessHaptic } from "@/lib/capacitorUtils";
 import BuyMeCoffeeLink from "@/components/BuyMeCoffeeLink";
 import ContactFormModal from "@/components/ContactFormModal";
+import { DesktopStepSplit } from "@/components/desktop/DesktopStepSplit";
 
-export const SummaryScreen: React.FC<{ session: Session | null }> = ({
+interface SummaryScreenProps {
+  session: Session | null;
+  /**
+   * "stacked" (default): the original single-column layout, used by mobile
+   * and by desktop below 1024px. "split": desktop web >= 1024px — actions on
+   * the left (always visible), summary scrolling in its own panel on the right.
+   */
+  layout?: "stacked" | "split";
+}
+
+export const SummaryScreen: React.FC<SummaryScreenProps> = ({
   session,
+  layout = "stacked",
 }) => {
   const {
     currentEntry,
@@ -256,6 +268,177 @@ export const SummaryScreen: React.FC<{ session: Session | null }> = ({
       setDownloading(false);
     }
   };
+
+  if (layout === "split") {
+    const linkClass = "hover:text-white transition-colors";
+    return (
+      <DesktopStepSplit
+        eyebrow="Complete"
+        title={pathwayContent.summaryPage.title}
+        subtitle={pathwayContent.summaryPage.subtitle}
+        leftExtra={
+          <div className="space-y-5 pt-3">
+            <div className="flex flex-col items-start gap-3">
+              <Button
+                onClick={handleSaveClick}
+                disabled={saveLoading}
+                size="lg"
+                className="w-56 font-bold bg-brand-gold text-slate-900 hover:bg-brand-gold/90"
+              >
+                {isSaved ? (
+                  <CheckCircle className="w-5 h-5" />
+                ) : (
+                  <UploadCloud className="w-5 h-5" />
+                )}
+                <span>Save Journey</span>
+              </Button>
+
+              <Button
+                onClick={handleStartNew}
+                variant="outline"
+                size="lg"
+                className="w-56 font-medium"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>{pathwayContent.summaryPage.newJourneyButtonText}</span>
+              </Button>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  onClick={handleDownloadPDF}
+                  disabled={downloading}
+                  variant="ghost"
+                  size="sm"
+                  className="font-medium text-sm text-white bg-black/30 border border-white/20 backdrop-blur-sm hover:bg-black/40"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>
+                    {downloading
+                      ? pathwayContent.summaryPage.generatingText
+                      : pathwayContent.summaryPage.downloadButtonText}
+                  </span>
+                </Button>
+                <Button
+                  onClick={handleCopyToClipboard}
+                  variant="ghost"
+                  size="sm"
+                  className="font-medium text-sm text-white bg-black/30 border border-white/20 backdrop-blur-sm hover:bg-black/40"
+                >
+                  {copied ? (
+                    <CheckCircle className="w-4 h-4 text-brand-gold" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                  <span>
+                    {copied
+                      ? pathwayContent.summaryPage.copiedText
+                      : pathwayContent.summaryPage.copyButtonText}
+                  </span>
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-xs text-white/80 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Link href="/terms" className={linkClass}>
+                  Terms
+                </Link>
+                <span>·</span>
+                <Link href="/privacy" className={linkClass}>
+                  Privacy
+                </Link>
+                <span>·</span>
+                <Link href="/data-deletion" className={linkClass}>
+                  Data Deletion
+                </Link>
+                <span>·</span>
+                <button
+                  type="button"
+                  onClick={() => setContactOpen(true)}
+                  className={linkClass}
+                >
+                  Contact
+                </button>
+              </div>
+              <p>
+                The Mountain Pathway created by{" "}
+                <a
+                  href="https://www.webdevbyrau.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors underline"
+                >
+                  webdevbyrau
+                </a>
+              </p>
+            </div>
+          </div>
+        }
+      >
+        <div
+          id="summary-content"
+          role="region"
+          aria-label="Journey summary"
+          tabIndex={0}
+          className="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/40 bg-[#f8f4ea] p-8 shadow-lg scrollbar-thin focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+        >
+          <div className="space-y-4">
+            <div className="text-center border-b border-slate-300 pb-4">
+              <h3 className="text-xl font-semibold text-slate-800">
+                {pathwayContent.appTitle}
+              </h3>
+              <p className="text-sm text-brand-slate/70">
+                {new Date().toLocaleDateString("en-US", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </p>
+            </div>
+
+            {pathwayData.map((step) => {
+              const response =
+                currentEntry.responses[
+                  step.key as keyof typeof currentEntry.responses
+                ];
+              if (!step.isInput || !response) return null;
+
+              return (
+                <div key={step.stepIndex} className="space-y-2">
+                  <h4 className="font-semibold text-slate-800 uppercase tracking-wide text-sm">
+                    {step.title}
+                  </h4>
+                  <p className="text-slate-700 leading-relaxed whitespace-pre-wrap">
+                    {response}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <SaveJourneyModal
+          open={saveModalOpen}
+          onOpenChange={setSaveModalOpen}
+          onSave={handleSaveJourney}
+          isLoading={saveLoading}
+          isUpdate={isSaved}
+          initialTitle={
+            isSaved && savedJourneyTitle
+              ? savedJourneyTitle
+              : currentEntry.responses.respond || ""
+          }
+        />
+        <AuthModal
+          open={showAuthModal}
+          onOpenChange={setShowAuthModal}
+          session={session}
+        />
+        <ContactFormModal open={contactOpen} onOpenChange={setContactOpen} />
+      </DesktopStepSplit>
+    );
+  }
 
   return (
     <motion.div
