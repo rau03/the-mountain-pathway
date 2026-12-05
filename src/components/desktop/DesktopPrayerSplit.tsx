@@ -64,8 +64,8 @@ export const DesktopPrayerSplit: React.FC = () => {
         ) : null
       }
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-2">
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/40 bg-[#f8f4ea] shadow-lg">
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-2">
+        <div className="flex max-h-[32rem] min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/50 bg-white/65 shadow-lg backdrop-blur-md">
           <button
             type="button"
             onClick={() => setGuideOpen((o) => !o)}
@@ -113,7 +113,7 @@ export const DesktopPrayerSplit: React.FC = () => {
             value={value}
             onChange={(e) => updateResponse(step.key, e.target.value)}
             placeholder={pathwayContent.general.textareaPlaceholder}
-            className="min-h-[140px] w-full flex-1 resize-none bg-transparent p-6 font-serif text-lg leading-relaxed text-slate-900 placeholder:italic placeholder:text-slate-500 focus:outline-none"
+            className="min-h-[140px] w-full flex-1 resize-none bg-transparent p-6 font-serif text-lg leading-relaxed text-slate-900 placeholder:italic placeholder:text-slate-600 focus:outline-none"
           />
         </div>
         <p className="text-right text-xs text-white/95 [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]">

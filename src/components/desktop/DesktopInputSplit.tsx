@@ -26,13 +26,13 @@ export const DesktopInputSplit: React.FC = () => {
       title={step.title}
       prompt={step.prompt}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-2">
         <textarea
           aria-label={step.title}
           value={value}
           onChange={(e) => updateResponse(step.key, e.target.value)}
           placeholder={pathwayContent.general.textareaPlaceholder}
-          className="min-h-0 w-full flex-1 resize-none rounded-2xl border border-white/40 bg-[#f8f4ea] p-6 font-serif text-lg leading-relaxed text-slate-900 shadow-lg placeholder:italic placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-gold"
+          className="max-h-[26rem] min-h-0 w-full flex-1 resize-none rounded-2xl border border-white/50 bg-white/65 p-6 backdrop-blur-md font-serif text-lg leading-relaxed text-slate-900 shadow-lg placeholder:italic placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-gold"
         />
         <p className="text-right text-xs text-white/95 [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]">
           {pathwayContent.general.characterCountText.replace(

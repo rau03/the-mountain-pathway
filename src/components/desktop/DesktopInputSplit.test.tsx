@@ -51,7 +51,7 @@ describe("DesktopInputSplit", () => {
     render(<DesktopInputSplit />);
     const box = screen.getByRole("textbox", { name: "Name the Issue" });
     expect(box).toHaveValue("hello");
-    expect(box).toHaveClass("flex-1", "min-h-0");
+    expect(box).toHaveClass("flex-1", "min-h-0", "max-h-[26rem]");
     expect(box.className).not.toMatch(/\bh-48\b/);
 
     fireEvent.change(box, { target: { value: "hello world" } });

@@ -380,7 +380,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
           role="region"
           aria-label="Journey summary"
           tabIndex={0}
-          className="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/40 bg-[#f8f4ea] p-8 shadow-lg scrollbar-thin focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+          className="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/50 bg-white/70 p-8 shadow-lg backdrop-blur-md scrollbar-thin focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
         >
           <div className="space-y-4">
             <div className="text-center border-b border-slate-300 pb-4">
