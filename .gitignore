@@ -78,3 +78,6 @@ android/.gradle/
 android/app/build/
 android/build/
 android/.idea/
+
+# Claude desktop app local config
+.claude/
