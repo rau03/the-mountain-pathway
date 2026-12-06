@@ -32,7 +32,7 @@ export const DesktopTimerSplit: React.FC = () => {
       subtitle={step.subtitle}
       prompt={step.prompt}
     >
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 rounded-2xl border border-white/10 bg-black/35 p-8 backdrop-blur-sm">
+      <div className="my-auto flex w-full max-w-md flex-col items-center gap-6 self-center rounded-2xl border border-white/10 bg-black/35 px-8 py-10 backdrop-blur-sm">
         <div
           role="timer"
           aria-live="off"
